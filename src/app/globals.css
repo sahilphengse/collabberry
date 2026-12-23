@@ -28,9 +28,9 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-berry text-white hover:bg-berry-dark; }
-  .btn-ghost { @apply btn border border-line-strong text-cream hover:border-cream; }
+  .btn-primary, .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-berry text-white hover:bg-berry-dark; }
+  .btn-ghost { @apply border border-line-strong text-cream hover:border-cream; }
   .btn-quiet { @apply inline-flex min-h-11 items-center text-[15px] text-muted underline decoration-line-strong underline-offset-4 hover:text-cream; }
   .card { @apply rounded-card border border-line bg-surface; }
   .input { @apply min-h-11 w-full rounded-xl border border-line-strong bg-ink px-4 py-2.5 text-base text-cream placeholder:text-muted/70 focus:border-cream; }
@@ -40,7 +40,7 @@
   .num { @apply font-mark font-bold tracking-tight tabular-nums; }
   .chip { @apply inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-line-strong px-4 text-sm text-cream transition-colors hover:border-cream; }
   .chip-on { @apply border-cream bg-cream text-ink; }
-  .table-wrap { @apply card overflow-x-auto; }
+  .table-wrap { @apply overflow-x-auto rounded-card border border-line bg-surface; }
   .table-wrap table { @apply w-full min-w-[640px] text-left text-sm; }
   .table-wrap th { @apply border-b border-line px-5 py-3.5 font-medium text-muted; }
   .table-wrap td { @apply border-b border-line px-5 py-3.5 align-top; }

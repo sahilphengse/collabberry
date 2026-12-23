@@ -1,0 +1,41 @@
+/* Ported rule for rule from /reference/teaser.html. Only the selectors are scoped. */
+.root{--ink:#0A0908;--cream:#F4EFE8;--mute:#9A938B;--line:rgba(244,239,232,.14);--berry:#E0245E;--berry2:#FF5A87;background:var(--ink);color:var(--cream);font:300 16px/1.6 var(--font-inter),system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.root *{box-sizing:border-box}
+.stage{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 24px;position:relative;text-align:center}
+.glow{position:fixed;left:50%;top:46%;width:min(900px,140vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(224,36,94,.34),rgba(122,30,72,.14) 55%,transparent 75%);filter:blur(10px);pointer-events:none;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.top,.mid,.bot{position:relative;z-index:1}
+.mark{display:inline-flex;align-items:center;gap:12px;font:700 20px var(--font-grotesk);letter-spacing:-.04em}
+.mark b{color:var(--berry2)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:28px;max-width:760px}
+.eyebrow{margin:1em 0;font:500 11px var(--font-inter);letter-spacing:.32em;text-transform:uppercase;color:var(--mute)}
+.root h1{margin:0;font:400 clamp(58px,11vw,140px)/.92 var(--font-instrument),Georgia,serif;letter-spacing:-.03em}
+.root h1 em{color:var(--berry2)}
+.lead{margin:0;max-width:460px;font-size:17px;color:#CFC8BF}
+.root form{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.roles{display:flex;gap:8px;justify-content:center}
+.roles label{cursor:pointer}
+.roles input{position:absolute;opacity:0}
+.roles span{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:#CFC8BF;transition:.2s}
+.roles input:checked+span{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.roles input:focus-visible+span{outline:2px solid var(--berry2);outline-offset:2px}
+.field{display:flex;gap:8px;background:rgba(244,239,232,.05);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 22px;backdrop-filter:blur(8px)}
+.field:focus-within{border-color:rgba(244,239,232,.4)}
+.field input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--cream);font:400 16px var(--font-inter)}
+.field input::placeholder{color:#8A837B}
+.root button{min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--berry);color:#fff;font:500 15px var(--font-inter);cursor:pointer;transition:.2s;white-space:nowrap}
+.root button:hover{background:#c81c51}
+.thanks{display:flex;flex-direction:column;align-items:center;gap:10px}
+.thanks p{margin:0}
+.thanks .serif{font:400 34px/1.1 var(--font-instrument);color:var(--berry2)}
+.thanks .small{font-size:14px;color:var(--mute)}
+.err{min-height:20px;margin:0;font-size:13px;color:var(--berry2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bot{display:flex;gap:24px;font-size:13px;color:var(--mute);flex-wrap:wrap;justify-content:center}
+.bot a{color:var(--mute);text-decoration:none}
+.bot a:hover{color:var(--cream)}
+@media (max-width:520px){.field{flex-direction:column;border-radius:24px;padding:8px}.field input{padding:12px 14px}.root button{width:100%}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}.roles span,.root button{transition:none}}
+.trap{position:absolute;left:-9999px}
+.signup{width:100%;display:flex;flex-direction:column;align-items:center}

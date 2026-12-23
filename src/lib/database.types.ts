@@ -756,6 +756,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"close_chargeback":
+{ Args: { "p_lost": boolean,"p_payment": string,"p_ref": string }; Returns: undefined
+                           },
 "confirm_refund":
 { Args: { "p_amount_cents": number,"p_booking": string,"p_refund": string }; Returns: boolean
                            },

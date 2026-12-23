@@ -140,7 +140,7 @@ alter table booking_events
   add column amount numeric(14,2),
   add column stripe_ref text;
 -- the same Stripe object can never be booked twice
-create unique index booking_events_money_key on booking_events (booking_id, kind, stripe_ref) where stripe_ref is not null;
+create unique index booking_events_money_key on booking_events (booking_id, kind, stripe_ref);  -- null refs are distinct
 
 create table deliverables (
   id uuid primary key default gen_random_uuid(),

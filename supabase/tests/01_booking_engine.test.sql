@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(50);
+select plan(54);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000b1', 'b1@test.dev'), ('00000000-0000-0000-0000-0000000000c1', 'c1@test.dev'), ('00000000-0000-0000-0000-0000000000a1', 'a1@test.dev');
@@ -90,6 +90,11 @@ select is((select status from disputes where booking_id = pg_temp.b(2)), 'refund
 select is((select count(*)::int from claim_refund(pg_temp.b(3), :brand, false, null)), 1, 'brand refunds before draft');
 select throws_ok(format('select submit_deliverable(%L, %L, %L, %L, null, null)', pg_temp.b(3), :creator, 'script', 'x'), 'P0001', null, 'work stops once a refund is requested');
 select is(open_chargeback('pi_1', 'dp_1'), 2, 'chargeback freezes every unpaid, unrefunded booking');
+
+select throws_ok(format('select claim_refund(%L, %L, false, null)', pg_temp.b(4), :brand), 'P0001', null, 'a chargeback cannot also be refunded');
+select is(open_chargeback('pi_1', 'dp_1') >= 0 and (select count(*) from disputes where booking_id = pg_temp.b(4)) = 1, true, 'chargeback replay opens nothing new');
+select lives_ok($$select close_chargeback('pi_1', 'dp_1', true)$$, 'chargeback lost');
+select is((select stage from bookings where id = pg_temp.b(4)), 'refunded', 'an unreleased booking ends as refunded');
 
 -- ---------- attribution ----------
 select is(ingest_order('10000000-0000-0000-0000-0000000000b1', 'shopify', 'o1', (select code from links where booking_id = pg_temp.b(1)), null, null, 460, 'USD', 1, 'confirmed', now(), now()), 'attributed', 'order with a tracked code is attributed');

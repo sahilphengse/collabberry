@@ -211,6 +211,9 @@ declare b public.bookings := private.lock_booking(p_booking); v_dispute boolean;
 begin
   if p_as_admin then perform private.assert_admin(p_actor); else perform private.assert_brand(b, p_actor); end if;
   select exists (select 1 from public.disputes where booking_id = b.id and status = 'open') into v_dispute;
+  if exists (select 1 from public.disputes where booking_id = b.id and status = 'open' and source = 'chargeback') then
+    raise exception 'The bank has already taken this payment back. Refunding it would pay the brand twice';
+  end if;
   if b.released_at is not null or b.release_started_at is not null then raise exception 'The payment has already been released'; end if;
   if b.refunded_at is not null or b.refund_started_at is not null then raise exception 'This booking is already being refunded'; end if;
   if not (b.stage in ('booked', 'script') or (p_as_admin and v_dispute)) then
@@ -290,6 +293,27 @@ begin
     end if;
   end loop;
   return n;
+end $$;
+
+-- Chargeback lost: the bank returned the money to the brand, so unreleased bookings end as refunded.
+-- Won: nothing moves by itself, an admin closes the dispute and the payment is released.
+create function public.close_chargeback(p_payment text, p_ref text, p_lost boolean)
+returns void language plpgsql set search_path = '' as $$
+declare b public.bookings;
+begin
+  for b in select * from public.bookings where stripe_payment_ref = p_payment and refunded_at is null for update loop
+    if p_lost and b.released_at is null then
+      update public.bookings set stage = 'refunded', refunded_at = now(), refund_started_at = coalesce(refund_started_at, now()),
+        release_started_at = null where id = b.id;
+      update public.disputes set status = 'refunded', resolved_at = now(), resolution_note = 'Chargeback lost' where booking_id = b.id and status = 'open';
+      update public.links set active = false where booking_id = b.id;
+      insert into public.booking_events (booking_id, stage, kind, note, amount, stripe_ref)
+      values (b.id, 'refunded', 'refund', 'Returned to the brand by its bank', b.price + b.platform_fee, p_ref) on conflict do nothing;
+    else
+      insert into public.booking_events (booking_id, stage, kind, note, stripe_ref)
+      values (b.id, b.stage, 'note', case when p_lost then 'Chargeback lost after the creator was paid' else 'Chargeback won' end, p_ref) on conflict do nothing;
+    end if;
+  end loop;
 end $$;
 
 create function public.continue_dispute(p_dispute uuid, p_actor uuid, p_note text)

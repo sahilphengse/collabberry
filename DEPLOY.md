@@ -1,0 +1,96 @@
+# Deploy checklist
+
+Part A puts the teaser online. Do Part B before switching to `live`.
+
+## A. Teaser
+
+### 1. Supabase
+- [ ] Create a new project at supabase.com in a US region. Do not reuse another product's project.
+- [ ] Push the schema:
+
+```bash
+pnpm exec supabase login
+pnpm exec supabase link --project-ref YOUR_PROJECT_REF
+pnpm exec supabase db push
+```
+
+- [ ] Authentication > URL Configuration: Site URL `https://www.collabberry.com`, redirect URL `https://www.collabberry.com/**`.
+- [ ] Authentication > Emails > SMTP: turn on custom SMTP with Resend (host `smtp.resend.com`, port `465`, user `resend`, password = a Resend API key). Supabase's built-in mailer is only for testing.
+- [ ] Never run `pnpm db:seed` here. It refuses anything that is not local.
+
+### 2. Resend
+- [ ] Add the domain `collabberry.com`, create the DNS records it shows, wait for "Verified".
+- [ ] Create an API key with sending access.
+
+### 3. Netlify
+```bash
+npx netlify-cli login
+npx netlify-cli init
+```
+- [ ] Set the variables (table below). Mark everything without `NEXT_PUBLIC_` as secret.
+- [ ] Deploy:
+
+```bash
+npx netlify-cli deploy --build --prod
+```
+
+### 4. Domain
+- [ ] Netlify > Domain management > Add a domain: `www.collabberry.com`, and make it the primary domain. Netlify adds `collabberry.com` and redirects it.
+- [ ] At your DNS provider, create the records Netlify shows. Usually `www` CNAME `YOUR-SITE.netlify.app`, and an ALIAS/ANAME for `collabberry.com` to `apex-loadbalancer.netlify.com` (or an A record to `75.2.60.5`).
+- [ ] Wait for the HTTPS certificate, then join the waitlist yourself and check the email arrives.
+
+### 5. Your admin account
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co SUPABASE_SECRET_KEY=sb_secret_... pnpm admin:grant you@example.com
+```
+- [ ] Sign in at `/login`. The waitlist and CSV export are at `/admin`.
+
+## B. Live
+
+### 6. Stripe
+Do all of this in test mode first, then repeat with live keys.
+- [ ] Activate the account and Connect, with Express accounts. Complete the platform profile and tell Stripe you hold payments until delivery.
+- [ ] Stripe now calls Express a legacy account type and recommends Accounts v2 for new platforms. Confirm that your new account can still create Express accounts.
+- [ ] **Settings > Payouts: set your own payouts to manual.** Otherwise Stripe sends money you are holding for creators to your bank.
+- [ ] Developers > Webhooks, API version `2026-12-16.endive`, both to `https://www.collabberry.com/api/webhooks/stripe`:
+  - "Your account" (secret goes in `STRIPE_WEBHOOK_SECRET`): `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `transfer.created`, `transfer.reversed`, `refund.created`, `refund.updated`, `refund.failed`, `charge.dispute.created`, `charge.dispute.closed`
+  - "Connected accounts" (secret goes in `STRIPE_CONNECT_WEBHOOK_SECRET`): `account.updated`, `payout.paid`, `payout.failed`, `payout.canceled`
+- [ ] Make one full booking in test mode with card `4000 0000 0000 0077`, which makes the funds available at once. Follow it to a payout. The automated tests use a fake Stripe, so this is the first run against the real one.
+
+### 7. Google sign-in
+- [ ] Google Cloud > Credentials > OAuth client (Web), redirect URI `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`. Paste the id and secret in Supabase > Authentication > Providers > Google.
+
+### 8. Shopify
+- [ ] Create one CollabBerry app with the `read_orders` scope and webhooks `orders/create` and `orders/updated` to `https://www.collabberry.com/api/webhooks/shopify`. Its client secret is `SHOPIFY_WEBHOOK_SECRET`.
+- [ ] To install it on stores of different brands, the app needs public distribution, and Shopify reviews that. Until then brands can upload order CSVs.
+
+### 9. Uploads
+- [ ] Supabase > Storage > Settings: raise the upload limit to 500 MB. The free plan stops at 50 MB.
+
+### 10. Legal, before taking money
+- [ ] Have a US lawyer review `/legal/terms` and `/legal/privacy`. They are first drafts.
+- [ ] Ask the lawyer about holding customer funds. The site says "held", never "escrow", because escrow is a licensed activity in several states.
+- [ ] Decide with an accountant how you collect W-9s and file 1099s. The app stores a status only and does not withhold tax.
+
+### 11. Switch
+- [ ] Approve your first creators at `/admin/creators`. To collect them before launch, run a second Netlify site in `live` mode with a password on it.
+- [ ] Set `NEXT_PUBLIC_LAUNCH_MODE=live` and deploy again. The mode is built in, so changing the variable alone does nothing.
+- [ ] Netlify > Functions: `release-escrow` shows as Scheduled and its log says `Release job: {...}`.
+
+## Variables
+
+| Name | Needed for | Where it comes from |
+|---|---|---|
+| `NEXT_PUBLIC_LAUNCH_MODE` | A | `teaser` or `live` |
+| `NEXT_PUBLIC_SITE_URL` | A | `https://www.collabberry.com` |
+| `NEXT_PUBLIC_SUPABASE_URL` | A | Supabase > Project Settings |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | A | Supabase > API keys (`sb_publishable_`) |
+| `SUPABASE_SECRET_KEY` | A | Supabase > API keys (`sb_secret_`) |
+| `RESEND_API_KEY` | A | Resend |
+| `EMAIL_FROM` | A | `CollabBerry <hello@collabberry.com>` |
+| `HASH_SALT` | A | `openssl rand -hex 32` |
+| `CRON_SECRET` | A | `openssl rand -hex 32` |
+| `STRIPE_SECRET_KEY` | B | Stripe > API keys |
+| `STRIPE_WEBHOOK_SECRET` | B | Stripe webhook, your account |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | B | Stripe webhook, connected accounts |
+| `SHOPIFY_WEBHOOK_SECRET` | B | Shopify app client secret |

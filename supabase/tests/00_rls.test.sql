@@ -1,6 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
+truncate brands, creators, profiles, waitlist cascade;  -- ignore seeded rows; rolled back at the end
 select plan(50);
 
 -- ---------- fixtures: two brands, two creators, one admin ----------

@@ -26,7 +26,6 @@ export function ActionForm({ action, children, submit, variant = 'btn-primary', 
   return (
     <form
       ref={form}
-      className={className}
       onSubmit={(e) => {
         e.preventDefault();
         if (confirm && !window.confirm(confirm)) return;
@@ -35,11 +34,11 @@ export function ActionForm({ action, children, submit, variant = 'btn-primary', 
       }}
     >
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <fieldset disabled={pending} className="contents">
+      <fieldset disabled={pending} className={`min-w-0 ${className}`}>
         {children}
         {submit && <button className={variant}>{submit}</button>}
       </fieldset>
-      <p aria-live="polite" className={`text-sm empty:hidden ${state?.ok ? 'text-cream' : 'text-berry-bright'}`}>{state?.message}</p>
+      <p aria-live="polite" className={`mt-3 text-sm empty:hidden ${state?.ok ? 'text-cream' : 'text-berry-bright'}`}>{state?.message}</p>
     </form>
   );
 }

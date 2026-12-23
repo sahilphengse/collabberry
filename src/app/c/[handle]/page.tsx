@@ -53,7 +53,7 @@ export default async function CreatorPage({ params }: Props) {
               </div>
               <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed">{p.deliverables}</p>
               <p className="mb-7 mt-4 text-sm text-muted">{[p.platform && label(p.platform), `Delivered in ${p.delivery_days} days`, p.usage_rights].filter(Boolean).join(' · ')}</p>
-              {!isCreator && <ActionForm action={addToCart} submit="Add to cart" className="mt-auto space-y-3" hidden={{ package_id: p.id, handle: c.handle }} />}
+              {!isCreator && <div className="mt-auto"><ActionForm action={addToCart} submit="Add to cart" className="" hidden={{ package_id: p.id, handle: c.handle }} /></div>}
             </li>
           ))}
         </ul>

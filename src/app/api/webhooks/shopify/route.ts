@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return new Response('Unexpected order format', { status: 422 });
   const o = parsed.data;
   const { data, error } = await db.rpc('ingest_order', {
-    p_brand: shop.brand_id, p_channel: 'shopify', p_external_id: o.id, p_code: shopifyCode(o)!, p_discount: o.discount_codes?.[0]?.code as string,
+    p_brand: shop.brand_id, p_channel: 'shopify', p_external_id: o.id, p_code: shopifyCode(o)!, p_discount: (o.discount_codes?.[0]?.code ?? null)!,
     p_booking: null as unknown as string, p_amount: Number(o.current_subtotal_price ?? o.subtotal_price ?? 0), p_currency: o.currency,
     p_quantity: Math.max(1, o.line_items?.reduce((n, l) => n + l.quantity, 0) ?? 1), p_status: shopifyStatus(o), p_ordered_at: o.created_at, p_updated_at: o.updated_at,
   });

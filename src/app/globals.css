@@ -34,6 +34,7 @@
   .btn-quiet { @apply inline-flex min-h-11 items-center text-[15px] text-muted underline decoration-line-strong underline-offset-4 hover:text-cream; }
   .card { @apply rounded-card border border-line bg-surface; }
   .input { @apply min-h-11 w-full rounded-xl border border-line-strong bg-ink px-4 py-2.5 text-base text-cream placeholder:text-muted/70 focus:border-cream; }
+  :is(input, select).input { @apply h-12; }
   .label { @apply mb-1.5 block text-sm text-cream; }
   .hint { @apply mt-1.5 text-sm text-muted; }
   .display { @apply font-serif font-normal leading-[0.98] tracking-[-0.02em]; }

@@ -45,9 +45,9 @@ export function BookingView({ booking: b, side }: { booking: BookingDetail; side
         <p className="text-muted">{brand ? b.creators.display_name : b.brands.name}</p>
         <h1 className="display mt-2 text-5xl sm:text-6xl">{b.package_name}</h1>
         {stageIndex >= 0 ? (
-          <ol className="mt-8 flex gap-1.5 overflow-x-auto pb-1" aria-label="Progress">
+          <ol className="mt-8 grid grid-cols-6 gap-1 sm:gap-1.5" aria-label="Progress">
             {BOARD_STAGES.map((s, i) => (
-              <li key={s} aria-current={i === stageIndex ? 'step' : undefined} className={`min-w-20 flex-1 border-t-2 pt-2 text-sm ${i <= stageIndex ? 'border-berry-bright text-cream' : 'border-line text-muted'}`}>{label(s)}</li>
+              <li key={s} aria-current={i === stageIndex ? 'step' : undefined} className={`border-t-2 pt-2 text-xs sm:text-sm ${i <= stageIndex ? 'border-berry-bright text-cream' : 'border-line text-muted'}`}>{label(s)}</li>
             ))}
           </ol>
         ) : <div className="mt-6"><StageTag stage={b.stage} /></div>}

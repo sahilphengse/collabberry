@@ -2,6 +2,8 @@
 
 import { useRef, useState, useTransition } from 'react';
 import { joinWaitlist } from '@/app/actions/waitlist';
+import { hasDatabase } from '@/lib/launch';
+import { joinNetlifyWaitlist } from '@/lib/netlify-waitlist';
 import s from './teaser.module.css';
 
 export function TeaserForm() {
@@ -21,7 +23,7 @@ export function TeaserForm() {
     const form = new FormData(e.currentTarget);
     start(async () => {
       try {
-        const result = await joinWaitlist(null, form);
+        const result = await (hasDatabase ? joinWaitlist(null, form) : joinNetlifyWaitlist(form));
         if (result?.ok) setJoined(true);
         else setError(result?.message ?? 'Please try again.');
       } catch {

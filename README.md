@@ -33,13 +33,13 @@ stripe listen --forward-to 127.0.0.1:3000/api/webhooks/stripe --forward-connect-
 | `pnpm test` | Fee, ROAS and release rules, CSV and Shopify parsing, signatures |
 | `pnpm test:db` | RLS for every role, and the booking engine, inside Postgres |
 | `pnpm db:lint`, `pnpm db:advisors` | Supabase's own linter and security advisor |
-| `pnpm e2e` | Builds teaser and live, then runs every flow in a browser |
+| `pnpm e2e` | Builds teaser (with and without Supabase) and live, then runs every flow in a browser |
 
 `pnpm e2e` uses the local Supabase and a fake Stripe and Resend (`e2e/fakes.ts`), so it needs no keys and never touches real accounts.
 
 ## How it fits together
 
-- **Launch mode.** `src/middleware.ts` closes everything except the teaser, `/login`, `/admin`, `/auth` and `/api` hooks unless the mode is `live`.
+- **Launch mode.** `src/middleware.ts` closes everything except the teaser, `/login`, `/admin`, `/auth` and `/api` hooks unless the mode is `live`. If `NEXT_PUBLIC_SUPABASE_URL` is empty, only the teaser is open and signups go to Netlify Forms (`public/__forms.html`).
 - **Money.** Checkout freezes the cart. The Stripe webhook creates the bookings. Every later step is a SQL function in `supabase/migrations/*_booking_engine.sql` that locks the booking, checks who is asking and writes `booking_events`. `src/lib/payments.ts` calls Stripe, and only webhooks change payment state.
 - **Release.** `netlify/functions/release-escrow.mts` runs hourly and calls `/api/jobs/release`. A payment is due 72 hours after live, or when the brand approves, unless a dispute is open.
 - **Access.** RLS decides rows and column grants decide fields. `serviceClient()` skips both, so it is only used after an `auth.ts` check.

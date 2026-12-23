@@ -33,10 +33,11 @@
     "**/*.ts",
     "**/*.tsx",
     ".next-live/types/**/*.ts",
+    ".next-teaser/types/**/*.ts",
     ".next/types/**/*.ts",
     "netlify/**/*.mts",
     "next-env.d.ts",
-    ".next-teaser/types/**/*.ts"
+    ".next-forms/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

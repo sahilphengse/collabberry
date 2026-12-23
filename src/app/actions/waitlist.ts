@@ -1,20 +1,13 @@
 'use server';
 
-import { z } from 'zod';
-import { done, email, fail, parseForm, type ActionState } from '@/lib/action';
+import { done, fail, parseForm, type ActionState } from '@/lib/action';
 import { sendEmail } from '@/lib/email';
 import { withinRateLimit } from '@/lib/request';
 import { anonClient } from '@/lib/supabase/server';
-
-const schema = z.object({
-  email,
-  role: z.enum(['brand', 'creator']),
-  source: z.enum(['teaser', 'home']).default('teaser'),
-  website: z.string().optional(), // honeypot: people never see it, bots fill it in
-});
+import { waitlistSchema } from '@/lib/waitlist-schema';
 
 export async function joinWaitlist(_: ActionState, form: FormData): Promise<ActionState> {
-  const { data, error: invalid } = parseForm(schema, form);
+  const { data, error: invalid } = parseForm(waitlistSchema, form);
   if (invalid) return invalid;
   if (data.website) return done();
   try {

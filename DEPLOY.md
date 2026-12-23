@@ -1,6 +1,18 @@
 # Deploy checklist
 
-Part A puts the teaser online. Do Part B before switching to `live`.
+Part 0 puts the teaser online with Netlify alone. Part A adds Supabase and email. Do Part B before switching to `live`.
+
+## 0. Teaser without Supabase
+
+Signups are stored in Netlify Forms. There is no admin page, confirmation email, duplicate check or per-visitor limit in this mode; Netlify filters spam.
+
+- [ ] Netlify > Add new project > Import from GitHub > `collabberry`. Keep the build settings it reads from `netlify.toml`.
+- [ ] Set two variables: `NEXT_PUBLIC_LAUNCH_MODE` = `teaser` and `NEXT_PUBLIC_SITE_URL` = `https://www.collabberry.com`. Do not set `NEXT_PUBLIC_SUPABASE_URL`.
+- [ ] Forms > **Enable form detection**, then Deploys > Trigger deploy. Detection only starts with the next deploy.
+- [ ] Join the waitlist on the site and check that the signup appears under Forms > waitlist. Do not share the link before it does. Look in the spam list too.
+- [ ] Connect the domain (step 4 below).
+
+To move to Supabase later, do Part A, set its variables and deploy again. The site switches over by itself. Export the Netlify signups as CSV first and import them into the `waitlist` table (`email`, `role`, `source`).
 
 ## A. Teaser
 

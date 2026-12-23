@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CollabBerry · Something is ripening</title>
+<meta name="description" content="CollabBerry. By invitation only.">
+<meta property="og:title" content="CollabBerry">
+<meta property="og:description" content="Something is ripening. By invitation only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23E0245E%27/%3E%3Ccircle cx=%2712.5%27 cy=%2717%27 r=%277.5%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2719.5%27 cy=%2717%27 r=%277.5%27 fill=%27%23fff%27 fill-opacity=%27.72%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0908;--cream:#F4EFE8;--mute:#9A938B;--line:rgba(244,239,232,.14);--berry:#E0245E;--berry2:#FF5A87}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--cream);font:300 16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.stage{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 24px;position:relative;text-align:center}
+.glow{position:fixed;left:50%;top:46%;width:min(900px,140vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(224,36,94,.34),rgba(122,30,72,.14) 55%,transparent 75%);filter:blur(10px);pointer-events:none;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.top,.mid,.bot{position:relative;z-index:1}
+.mark{display:inline-flex;align-items:center;gap:12px;font:700 20px "Space Grotesk";letter-spacing:-.04em}
+.mark b{color:var(--berry2)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:28px;max-width:760px}
+.eyebrow{font:500 11px Inter;letter-spacing:.32em;text-transform:uppercase;color:var(--mute)}
+h1{margin:0;font:400 clamp(58px,11vw,140px)/.92 "Instrument Serif",Georgia,serif;letter-spacing:-.03em}
+h1 em{color:var(--berry2)}
+.lead{margin:0;max-width:460px;font-size:17px;color:#CFC8BF}
+form{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.roles{display:flex;gap:8px;justify-content:center}
+.roles label{cursor:pointer}
+.roles input{position:absolute;opacity:0}
+.roles span{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:#CFC8BF;transition:.2s}
+.roles input:checked+span{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.roles input:focus-visible+span{outline:2px solid var(--berry2);outline-offset:2px}
+.field{display:flex;gap:8px;background:rgba(244,239,232,.05);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 22px;backdrop-filter:blur(8px)}
+.field:focus-within{border-color:rgba(244,239,232,.4)}
+.field input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--cream);font:400 16px Inter}
+.field input::placeholder{color:#8A837B}
+button{min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--berry);color:#fff;font:500 15px Inter;cursor:pointer;transition:.2s;white-space:nowrap}
+button:hover{background:#c81c51}
+.thanks{display:none;flex-direction:column;align-items:center;gap:10px}
+.thanks p{margin:0}
+.thanks .serif{font:400 34px/1.1 "Instrument Serif";color:var(--berry2)}
+.thanks .small{font-size:14px;color:var(--mute)}
+.err{min-height:20px;margin:0;font-size:13px;color:var(--berry2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bot{display:flex;gap:24px;font-size:13px;color:var(--mute);flex-wrap:wrap;justify-content:center}
+.bot a{color:var(--mute);text-decoration:none}
+.bot a:hover{color:var(--cream)}
+@media (max-width:520px){.field{flex-direction:column;border-radius:24px;padding:8px}.field input{padding:12px 14px}button{width:100%}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}.roles span,button{transition:none}}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<main class="stage">
+  <div class="top">
+    <span class="mark">
+      <svg width="28" height="28" viewBox="0 0 112 112" aria-hidden="true"><rect width="112" height="112" rx="26" fill="#E0245E"/><path d="M56 34 C50 21 40 18 32 21 C40 25 48 29 56 34 Z" fill="#fff" opacity=".8"/><path d="M56 34 C62 21 72 18 80 21 C72 25 64 29 56 34 Z" fill="#fff"/><circle cx="45" cy="66" r="23" fill="#fff"/><circle cx="67" cy="66" r="23" fill="#fff" opacity=".72"/></svg>
+      <span>collab<b>berry</b></span>
+    </span>
+  </div>
+
+  <div class="mid">
+    <p class="eyebrow">By invitation only</p>
+    <h1>Something is<br><em>ripening.</em></h1>
+    <p class="lead">For brands who want sales, not reach. For creators who deliver them. The rest, soon.</p>
+
+    <form id="wait" novalidate>
+      <div class="roles" role="radiogroup" aria-label="I am a">
+        <label><input type="radio" name="role" value="brand" checked><span>I'm a brand</span></label>
+        <label><input type="radio" name="role" value="creator"><span>I'm a creator</span></label>
+      </div>
+      <div class="field">
+        <label class="sr" for="email">Email</label>
+        <input id="email" type="email" required placeholder="Your email" autocomplete="email">
+        <button type="submit">Request an invitation</button>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+
+    <div class="thanks" id="thanks" role="status">
+      <p class="serif">You're on the list.</p>
+      <p class="small">Invitations go out in waves. Watch your inbox.</p>
+    </div>
+  </div>
+
+  <div class="bot">
+    <a href="https://instagram.com/collabberry">@collabberry</a>
+    <a href="mailto:hello@collabberry.com">hello@collabberry.com</a>
+    <span>United States · 2027</span>
+  </div>
+</main>
+<script>
+document.getElementById('wait').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=document.getElementById('email'), err=document.getElementById('err');
+  if(!email.value||!email.checkValidity()){err.textContent='Please enter a valid email.';email.focus();return;}
+  err.textContent='';
+  const role=document.querySelector('input[name=role]:checked').value;
+  try{const l=JSON.parse(localStorage.getItem('cb_wait')||'[]');l.push({email:email.value,role,at:new Date().toISOString()});localStorage.setItem('cb_wait',JSON.stringify(l));}catch(_){}
+  document.getElementById('wait').style.display='none';
+  document.getElementById('thanks').style.display='flex';
+});
+</script>
+</body>
+</html>

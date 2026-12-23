@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0e0d0c;
+  --color-surface: #171514;
+  --color-raised: #1f1c1a;
+  --color-cream: #f4efe8;
+  --color-muted: #a9a29a;
+  --color-line: rgba(244, 239, 232, 0.12);
+  --color-line-strong: rgba(244, 239, 232, 0.28);
+  --color-berry: #e0245e;
+  --color-berry-dark: #c81c51;
+  --color-berry-bright: #ff5a87;
+  --color-plum: #7a1e48;
+  --color-leaf: #2e9e5b;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mark: var(--font-grotesk), system-ui, sans-serif;
+  --radius-card: 22px;
+}
+
+@layer base {
+  html { background: var(--color-ink); color-scheme: dark; }
+  body { background: var(--color-ink); color: var(--color-cream); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-berry-bright); outline-offset: 2px; }
+  button:not(:disabled), summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-berry text-white hover:bg-berry-dark; }
+  .btn-ghost { @apply btn border border-line-strong text-cream hover:border-cream; }
+  .btn-quiet { @apply inline-flex min-h-11 items-center text-[15px] text-muted underline decoration-line-strong underline-offset-4 hover:text-cream; }
+  .card { @apply rounded-card border border-line bg-surface; }
+  .input { @apply min-h-11 w-full rounded-xl border border-line-strong bg-ink px-4 py-2.5 text-base text-cream placeholder:text-muted/70 focus:border-cream; }
+  .label { @apply mb-1.5 block text-sm text-cream; }
+  .hint { @apply mt-1.5 text-sm text-muted; }
+  .display { @apply font-serif font-normal leading-[0.98] tracking-[-0.02em]; }
+  .num { @apply font-mark font-bold tracking-tight tabular-nums; }
+  .chip { @apply inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-line-strong px-4 text-sm text-cream transition-colors hover:border-cream; }
+  .chip-on { @apply border-cream bg-cream text-ink; }
+  .table-wrap { @apply card overflow-x-auto; }
+  .table-wrap table { @apply w-full min-w-[640px] text-left text-sm; }
+  .table-wrap th { @apply border-b border-line px-5 py-3.5 font-medium text-muted; }
+  .table-wrap td { @apply border-b border-line px-5 py-3.5 align-top; }
+  .table-wrap tr:last-child td { @apply border-b-0; }
+  .glow { background: radial-gradient(closest-side, rgba(224, 36, 94, 0.3), rgba(122, 30, 72, 0.12) 55%, transparent 75%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

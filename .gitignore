@@ -1,0 +1,14 @@
+node_modules
+.next*
+.netlify
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+test-results
+playwright-report
+coverage
+supabase/.temp
+supabase/.branches
+.DS_Store

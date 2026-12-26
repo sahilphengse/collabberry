@@ -1,6 +1,7 @@
 import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
+import { isCreatorsFirst } from './launch';
 import { serviceClient, userClient } from './supabase/server';
 
 /** Verified with the auth server, once per request. */
@@ -55,7 +56,14 @@ export async function requireAdmin() {
   return user;
 }
 
-export const homeFor = (role: string | undefined) => (role === 'admin' ? '/admin' : role === 'brand' ? '/b' : role === 'creator' ? '/cr' : '/onboarding');
+export const homeFor = (role: string | undefined) => (role === 'admin' ? '/admin' : role === 'brand' ? (isCreatorsFirst ? '/' : '/b') : role === 'creator' ? (isCreatorsFirst ? '/cr/packages' : '/cr') : '/onboarding');
+
+/** Where to go once someone has proved who they are. */
+export async function afterSignIn(userId: string, next: unknown) {
+  const { data: profile } = await (await userClient()).from('profiles').select('role').eq('id', userId).maybeSingle();
+  const path = safeNext(next);
+  return profile ? path ?? homeFor(profile.role) : `/onboarding${path ? `?next=${encodeURIComponent(path)}` : ''}`;
+}
 
 /** Only same-site paths: "//evil.com" and "/\evil.com" are other hosts to a browser. */
 export const safeNext = (next: unknown) => (typeof next === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(next) ? next : null);

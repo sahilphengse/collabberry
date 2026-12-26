@@ -12,11 +12,11 @@ export function clientIp(h: Headers): string {
 /** Keyed hash: raw IP addresses are never stored. */
 export const privateHash = (...parts: string[]) => createHmac('sha256', env.hashSalt).update(parts.join('|')).digest('hex').slice(0, 32);
 
-/** False once this visitor has used up `limit` tries of `action` in the current window. */
-export async function withinRateLimit(action: string, limit: number, windowSeconds = 60): Promise<boolean> {
-  const ip = clientIp(await headers());
+/** False once this visitor (or `who`, when given) has used up `limit` tries of `action` in the current window. */
+export async function withinRateLimit(action: string, limit: number, windowSeconds = 60, who?: string): Promise<boolean> {
+  const visitor = who ?? clientIp(await headers());
   const { data, error } = await serviceClient().rpc('hit_rate_limit', {
-    p_key: privateHash('rate', action, ip), p_limit: limit, p_window_seconds: windowSeconds,
+    p_key: privateHash('rate', action, visitor), p_limit: limit, p_window_seconds: windowSeconds,
   });
   if (error) throw new Error(`Rate limiter failed: ${error.message}`);
   return data;

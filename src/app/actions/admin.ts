@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { dbFail, done, fail, optionalText, parseForm, uuid, type ActionState } from '@/lib/action';
 import { requireAdmin } from '@/lib/auth';
+import { isLive } from '@/lib/launch';
 import { emailBrand, emailCreator } from '@/lib/email';
 import { refundBooking, releaseBooking } from '@/lib/payments';
 import { serviceClient } from '@/lib/supabase/server';
@@ -16,7 +17,7 @@ export async function reviewCreator(_: ActionState, form: FormData): Promise<Act
   if (error) return dbFail(error);
   if (changed) {
     await emailCreator(data.id, data.decision === 'approved'
-      ? { subject: 'You are on the menu', heading: 'You are on the menu.', lines: ['Your profile is approved. Brands can book your packages now.'], action: { label: 'See your page', path: `/c/${changed.handle}` } }
+      ? { subject: 'You are on the menu', heading: 'You are on the menu.', lines: [isLive ? 'Your profile is approved. Brands can book your packages now.' : 'Your profile is approved and your page is ready to share. We will email you when brands can book.'], action: { label: 'See your page', path: `/c/${changed.handle}` } }
       : { subject: 'About your CollabBerry profile', heading: 'Not yet.', lines: ['We could not approve your profile. Update it and we will look again.'], action: { label: 'Update your profile', path: '/cr/onboarding' } });
   }
   revalidatePath('/admin/creators');

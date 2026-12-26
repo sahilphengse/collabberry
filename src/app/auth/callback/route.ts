@@ -1,10 +1,10 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
-import { homeFor, safeNext } from '@/lib/auth';
+import { afterSignIn } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { userClient } from '@/lib/supabase/server';
 
-/** Handles Google and magic links (?code=), and email templates that use a token hash (?token_hash=&type=). */
+/** Handles the link in our email (?token_hash=&type=), which works in any browser, and Google (?code=). */
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const supabase = await userClient();
@@ -17,7 +17,5 @@ export async function GET(request: NextRequest) {
       : { data: { user: null }, error: true };
   if (error || !data.user) return NextResponse.redirect(`${env.siteUrl}/login?error=link`);
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
-  const next = safeNext(q.get('next'));
-  return NextResponse.redirect(`${env.siteUrl}${profile ? next ?? homeFor(profile.role) : `/onboarding${next ? `?next=${encodeURIComponent(next)}` : ''}`}`);
+  return NextResponse.redirect(`${env.siteUrl}${await afterSignIn(data.user.id, q.get('next'))}`);
 }

@@ -6,6 +6,7 @@ import { Shell } from '@/components/shell';
 import { ActionForm } from '@/components/ui/action-form';
 import { getProfile } from '@/lib/auth';
 import { AGE_BANDS, compact, formatDate, label } from '@/lib/constants';
+import { isLive } from '@/lib/launch';
 import { loadPublicCreator } from '@/lib/menu';
 import { formatRoas, roas, toCents, usd } from '@/lib/money';
 
@@ -53,7 +54,8 @@ export default async function CreatorPage({ params }: Props) {
               </div>
               <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed">{p.deliverables}</p>
               <p className="mb-7 mt-4 text-sm text-muted">{[p.platform && label(p.platform), `Delivered in ${p.delivery_days} days`, p.usage_rights].filter(Boolean).join(' · ')}</p>
-              {!isCreator && <div className="mt-auto"><ActionForm action={addToCart} submit="Add to cart" className="" hidden={{ package_id: p.id, handle: c.handle }} /></div>}
+              {!isLive && <p className="mt-auto text-sm text-muted">Booking opens soon.</p>}
+              {isLive && !isCreator && <div className="mt-auto"><ActionForm action={addToCart} submit="Add to cart" className="" hidden={{ package_id: p.id, handle: c.handle }} /></div>}
             </li>
           ))}
         </ul>

@@ -1,7 +1,7 @@
 // pnpm e2e: checks local Supabase, builds teaser (with and without Supabase) and live, then runs Playwright against both. Extra arguments go to Playwright.
 // SKIP_BUILD=1 reuses the last builds.
 import { execFileSync, spawn } from 'node:child_process';
-import { NO_KEYS, APP, CONNECT_SECRET, CRON_SECRET, FAKES, PLATFORM_SECRET, SHOPIFY_SECRET, TEASER, TEASER_FORMS } from './config';
+import { NO_KEYS, APP, CREATORS, CONNECT_SECRET, CRON_SECRET, FAKES, PLATFORM_SECRET, SHOPIFY_SECRET, TEASER, TEASER_FORMS } from './config';
 
 let status: { API_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string };
 try {
@@ -30,6 +30,7 @@ try {
     await Promise.all([
       run(['next', 'build'], { NEXT_PUBLIC_LAUNCH_MODE: 'teaser', NEXT_DIST_DIR: '.next-teaser', NEXT_PUBLIC_SITE_URL: TEASER }),
       run(['next', 'build'], { NEXT_PUBLIC_LAUNCH_MODE: 'teaser', NEXT_DIST_DIR: '.next-forms', NEXT_PUBLIC_SITE_URL: TEASER_FORMS, ...NO_KEYS }),
+      run(['next', 'build'], { NEXT_PUBLIC_LAUNCH_MODE: 'creators', NEXT_DIST_DIR: '.next-creators', NEXT_PUBLIC_SITE_URL: CREATORS, STRIPE_SECRET_KEY: '' }),
       run(['next', 'build'], { NEXT_PUBLIC_LAUNCH_MODE: 'live', NEXT_DIST_DIR: '.next-live', NEXT_PUBLIC_SITE_URL: APP }),
     ]);
   }

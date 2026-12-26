@@ -65,7 +65,7 @@ test('new brand and creator sign up, book, deliver, sell and get paid', async ({
   await brand.goto(`/c/${handle}`);
   await brand.getByRole('button', { name: 'Add to cart' }).click();
   await brand.getByLabel('Email').fill(brandEmail);
-  await brand.getByRole('button', { name: 'Email me a link' }).click();
+  await brand.getByRole('button', { name: 'Email me a code' }).click();
   await expect(brand.getByText('Check your inbox.')).toBeVisible();
   let link = '';
   await expect(async () => {

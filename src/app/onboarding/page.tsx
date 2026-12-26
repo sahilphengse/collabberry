@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import { chooseRole } from '@/app/actions/onboarding';
 import { getProfile, homeFor, requireUser } from '@/lib/auth';
+import { isCreatorsFirst } from '@/lib/launch';
+import Link from 'next/link';
 
 export const metadata = { title: 'Welcome' };
 
@@ -8,6 +10,16 @@ export default async function Onboarding() {
   await requireUser();
   const profile = await getProfile();
   if (profile) redirect(homeFor(profile.role));
+  if (isCreatorsFirst) {
+    return (
+      <form action={chooseRole} className="mx-auto max-w-2xl">
+        <h1 className="display text-5xl sm:text-6xl">Welcome.</h1>
+        <p className="mb-9 mt-6 text-lg leading-relaxed text-muted">Next: your profile, then your prices. It takes about ten minutes. Have your account insights open for your audience numbers.</p>
+        <button name="role" value="creator" className="btn-primary">Start my creator profile</button>
+        <p className="mt-9 text-muted">Are you a brand? <Link href="/#brands" className="underline underline-offset-4">Join the brand waitlist</Link> instead. This email address cannot switch later.</p>
+      </form>
+    );
+  }
   return (
     <form action={chooseRole} className="mx-auto max-w-4xl">
       <h1 className="display mb-10 text-center text-5xl sm:text-6xl">What brings you here?</h1>

@@ -1,6 +1,6 @@
 # Deploy checklist
 
-Part 0 puts the teaser online with Netlify alone. Part A adds Supabase and email. Do Part B before switching to `live`.
+Part 0 puts the teaser online with Netlify alone. Part A adds Supabase and email. Part A2 opens the site to creators. Do Part B before switching to `live`.
 
 ## 0. Teaser without Supabase
 
@@ -30,6 +30,9 @@ pnpm exec supabase db push
 
 - [ ] Authentication > URL Configuration: Site URL `https://collabberry.com`, redirect URL `https://collabberry.com/**`.
 - [ ] Authentication > Emails > SMTP: turn on custom SMTP with Resend (host `smtp.resend.com`, port `465`, user `resend`, password = a Resend API key). Supabase's built-in mailer is only for testing.
+- [ ] Authentication > Emails > Templates: paste `supabase/templates/sign-in.html` into both **Magic Link** and **Confirm signup**, with the subject "Your CollabBerry sign-in code". Without this, people get no code, and links fail when they open in another browser.
+- [ ] Authentication > Providers > Email: OTP length 6, expiry 3600 seconds.
+- [ ] Authentication > Rate Limits: raise emails to at least 200 an hour, and sign-ups and token verifications to 300 per 5 minutes. All sign-ins reach Supabase from Netlify's addresses, so the default limits are shared by everyone.
 - [ ] Never run `pnpm db:seed` here. It refuses anything that is not local.
 
 ### 2. Resend
@@ -59,6 +62,17 @@ NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co SUPABASE_SECRET_KE
 ```
 - [ ] Sign in at `/login`. The waitlist and CSV export are at `/admin`.
 
+## A2. Creators first
+
+Creators sign up, build a page and set prices. Brands join the waitlist. Nothing can be booked or paid, so Stripe is not needed yet.
+
+- [ ] Finish Part A, including your admin account. Check your Resend plan's daily and monthly sending limits: every sign-in is one email.
+- [ ] Have the terms and privacy pages reviewed. Creators agree to them when they sign in.
+- [ ] Set `NEXT_PUBLIC_LAUNCH_MODE=creators` and deploy again.
+- [ ] On a phone, open the site from inside Instagram and sign up with the code from the email.
+- [ ] Approve creators at `/admin/creators`. They get an email, and their page at `/c/handle` becomes public.
+- [ ] The home page promises the first 1,000 priority placement. That is not built. Build it before switching to `live`.
+
 ## B. Live
 
 ### 6. Stripe
@@ -72,7 +86,7 @@ Do all of this in test mode first, then repeat with live keys.
 - [ ] Make one full booking in test mode with card `4000 0000 0000 0077`, which makes the funds available at once. Follow it to a payout. The automated tests use a fake Stripe, so this is the first run against the real one.
 
 ### 7. Google sign-in
-- [ ] Google Cloud > Credentials > OAuth client (Web), redirect URI `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`. Paste the id and secret in Supabase > Authentication > Providers > Google.
+- [ ] Google Cloud > Credentials > OAuth client (Web), redirect URI `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`. Paste the id and secret in Supabase > Authentication > Providers > Google. Then set `NEXT_PUBLIC_GOOGLE_SIGN_IN=on` and deploy again.
 
 ### 8. Shopify
 - [ ] Create one CollabBerry app with the `read_orders` scope and webhooks `orders/create` and `orders/updated` to `https://collabberry.com/api/webhooks/shopify`. Its client secret is `SHOPIFY_WEBHOOK_SECRET`.
@@ -87,7 +101,7 @@ Do all of this in test mode first, then repeat with live keys.
 - [ ] Decide with an accountant how you collect W-9s and file 1099s. The app stores a status only and does not withhold tax.
 
 ### 11. Switch
-- [ ] Approve your first creators at `/admin/creators`. To collect them before launch, run a second Netlify site in `live` mode with a password on it.
+- [ ] Approve your first creators at `/admin/creators`. Part A2 collects them before launch.
 - [ ] Set `NEXT_PUBLIC_LAUNCH_MODE=live` and deploy again. The mode is built in, so changing the variable alone does nothing.
 - [ ] Netlify > Functions: `release-escrow` shows as Scheduled and its log says `Release job: {...}`.
 
@@ -95,7 +109,7 @@ Do all of this in test mode first, then repeat with live keys.
 
 | Name | Needed for | Where it comes from |
 |---|---|---|
-| `NEXT_PUBLIC_LAUNCH_MODE` | A | `teaser` or `live` |
+| `NEXT_PUBLIC_LAUNCH_MODE` | A | `teaser`, `creators` or `live` |
 | `NEXT_PUBLIC_SITE_URL` | A | `https://collabberry.com` |
 | `NEXT_PUBLIC_SUPABASE_URL` | A | Supabase > Project Settings |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | A | Supabase > API keys (`sb_publishable_`) |

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Inter, Space_Grotesk } from 'next/font/google';
-import { isTeaser } from '@/lib/launch';
+import { isCreatorsFirst, isTeaser } from '@/lib/launch';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -17,10 +17,10 @@ export const metadata: Metadata = isTeaser
     }
   : {
       metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'),
-      title: { default: 'CollabBerry · Book creators who sell', template: '%s · CollabBerry' },
-      description: 'Fixed-price creator packages, ranked by the sales they drove.',
+      title: { default: isCreatorsFirst ? 'CollabBerry · Get booked for what you sell' : 'CollabBerry · Book creators who sell', template: '%s · CollabBerry' },
+      description: isCreatorsFirst ? 'Build your page, set your prices and get booked for what you sell. Free for creators.' : 'Fixed-price creator packages, ranked by the sales they drove.',
       manifest: '/site.webmanifest',
-      openGraph: { title: 'CollabBerry', description: 'Book creators who sell.' },
+      openGraph: { title: 'CollabBerry', description: isCreatorsFirst ? 'Get booked for what you sell.' : 'Book creators who sell.' },
     };
 
 export const viewport: Viewport = { themeColor: isTeaser ? '#0A0908' : '#0E0D0C' };

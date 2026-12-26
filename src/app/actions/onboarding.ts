@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { dbFail, done, fail, list, optionalText, parseForm, text, type ActionState } from '@/lib/action';
 import { getMyBrand, getMyCreator, getProfile, requireCreator, requireUser } from '@/lib/auth';
 import { AGE_BANDS, CATEGORIES, PLATFORMS } from '@/lib/constants';
+import { isLive } from '@/lib/launch';
 import { connectOnboardingUrl } from '@/lib/payments';
 import { stripe } from '@/lib/stripe';
 import { serviceClient, userClient } from '@/lib/supabase/server';
@@ -13,6 +14,7 @@ import { serviceClient, userClient } from '@/lib/supabase/server';
 export async function chooseRole(form: FormData) {
   const user = await requireUser();
   const role = z.enum(['brand', 'creator']).parse(form.get('role'));
+  if (role === 'brand' && !isLive) redirect('/'); // brands wait until booking opens
   if (!(await getProfile())) {
     const { error } = await (await userClient()).from('profiles').insert({ id: user.id, role });
     if (error && error.code !== '23505') throw error;

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { dbFail, done, fail, optionalText, parseForm, uuid, type ActionState } from '@/lib/action';
 import { getProfile, getUser, requireBrand } from '@/lib/auth';
 import { loadCart } from '@/lib/cart';
+import { isLive } from '@/lib/launch';
 import { startStripeCheckout } from '@/lib/payments';
 import { serviceClient, userClient } from '@/lib/supabase/server';
 
@@ -41,6 +42,7 @@ export async function removeCartItem(_: ActionState, form: FormData): Promise<Ac
 }
 
 export async function checkout(_: ActionState, form: FormData): Promise<ActionState> {
+  if (!isLive) return fail('Booking is not open yet.');
   const { user, brand } = await requireBrand('/b/cart');
   const { data: seen, error: invalid } = parseForm(z.object({ total: z.coerce.number().int() }), form);
   if (invalid) return invalid;

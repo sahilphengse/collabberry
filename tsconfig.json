@@ -32,12 +32,13 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-forms/types/**/*.ts",
     ".next-live/types/**/*.ts",
     ".next-teaser/types/**/*.ts",
     ".next/types/**/*.ts",
     "netlify/**/*.mts",
     "next-env.d.ts",
-    ".next-forms/types/**/*.ts"
+    ".next-creators/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

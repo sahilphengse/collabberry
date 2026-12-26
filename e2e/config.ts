@@ -1,5 +1,6 @@
 export const TEASER = 'http://127.0.0.1:3101';
 export const TEASER_FORMS = 'http://127.0.0.1:3102'; // teaser without Supabase
+export const CREATORS = 'http://127.0.0.1:3103';
 export const APP = 'http://127.0.0.1:3100';
 export const FAKES = 'http://127.0.0.1:3199';
 export const MAILPIT = 'http://127.0.0.1:54324';

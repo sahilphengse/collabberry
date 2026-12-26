@@ -20,6 +20,7 @@ const csp = [
 const config: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
+  outputFileTracingIncludes: { '/cr/card.png': ['src/assets/fonts/*.woff'], '/join/\\[number\\]/opengraph-image': ['src/assets/fonts/*.woff'] },
   async headers() {
     return [{
       source: '/:path*',

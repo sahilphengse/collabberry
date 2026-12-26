@@ -6,10 +6,10 @@ import { Logo } from './logo';
 
 const NAV: Record<string, [string, string][]> = {
   brand: [['/b', 'Orders'], ['/creators', 'Creators'], ['/b/results', 'Results'], ['/b/products', 'Products'], ['/b/cart', 'Cart']],
-  creator: [['/cr', 'Bookings'], ['/cr/packages', 'Packages'], ['/cr/earnings', 'Earnings'], ['/cr/onboarding', 'Profile']],
+  creator: [['/cr', 'Bookings'], ['/cr/packages', 'Packages'], ['/cr/earnings', 'Earnings'], ['/cr/onboarding', 'Profile'], ['/cr/invite', 'Invite']],
   admin: [['/admin', 'Waitlist'], ['/admin/creators', 'Creators'], ['/admin/bookings', 'Bookings'], ['/admin/disputes', 'Disputes']],
   guest: [['/creators', 'Creators'], ['/pricing', 'Pricing']],
-  ...(isCreatorsFirst && { brand: [], guest: [], creator: [['/cr/packages', 'Packages'], ['/cr/onboarding', 'Profile']] }),
+  ...(isCreatorsFirst && { brand: [], guest: [], creator: [['/cr/packages', 'Packages'], ['/cr/onboarding', 'Profile'], ['/cr/invite', 'Invite']] }),
 };
 const FOOTER = [['/creators', 'Creators'], ['/pricing', 'Pricing'], ['/legal/terms', 'Terms'], ['/legal/privacy', 'Privacy']].slice(isCreatorsFirst ? 2 : 0);
 

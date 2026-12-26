@@ -14,7 +14,7 @@ Signups are stored in Netlify Forms. There is no admin page, confirmation email,
 - [ ] Join the waitlist on the site and check that the signup appears under Forms > waitlist. Do not share the link before it does. Look in the spam list too.
 - [ ] Connect the domain (step 4 below).
 
-To move to Supabase later, do Part A, set its variables and deploy again. The site switches over by itself. Export the Netlify signups as CSV first and import them into the `waitlist` table (`email`, `role`, `source`).
+To move to Supabase later, do Part A, set its variables and deploy again. The site switches over by itself. Export the Netlify signups as CSV first. Import them into the `waitlist` table before anyone else can sign up, **oldest first** and with their original `created_at`: the import gives each creator their Founding Creator number in that order.
 
 ## A. Teaser
 
@@ -71,6 +71,7 @@ Creators sign up, build a page and set prices. Brands join the waitlist. Nothing
 - [ ] Set `NEXT_PUBLIC_LAUNCH_MODE=creators` and deploy again.
 - [ ] On a phone, open the site from inside Instagram and sign up with the code from the email.
 - [ ] Approve creators at `/admin/creators`. They get an email, and their page at `/c/handle` becomes public.
+- [ ] Open `/cr/invite` on a phone, inside Instagram, and post a card to a story.
 - [ ] The home page promises the first 1,000 priority placement. That is not built. Build it before switching to `live`.
 
 ## B. Live

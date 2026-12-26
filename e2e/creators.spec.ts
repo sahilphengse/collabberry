@@ -57,6 +57,58 @@ test('a creator joins with the emailed code, sets a price and is approved', asyn
   await expect(guest.getByRole('button', { name: 'Add to cart' })).toHaveCount(0);
 });
 
+test('an approved creator invites another, who gets their waitlist number', async ({ browser }) => {
+  const { creator, creatorEmail } = await makePair();
+  const inviter = await signIn(browser, creatorEmail, CREATORS);
+  await inviter.goto('/cr/invite');
+  await expect(inviter.getByRole('heading', { level: 1 })).toContainText(`No. ${creator.number.toLocaleString('en-US')}`);
+  const card = await inviter.request.get('/cr/card.png');
+  expect(card.headers()['content-type']).toBe('image/png');
+  expect((await card.body()).readUInt32BE(16)).toBe(1080);
+  const download = inviter.waitForEvent('download');
+  await inviter.getByRole('button', { name: 'Share card' }).click();
+  expect((await download).suggestedFilename()).toBe(`collabberry-${creator.number}.png`);
+
+  // the friend joined the waitlist earlier, then opens the invite link
+  const email = `friend-${unique()}@test.dev`; const handle = `fr_${unique()}`;
+  const { data: spot } = await db.from('waitlist').insert({ email, role: 'creator' }).select('creator_number').single();
+  const context = await browser.newContext({ baseURL: CREATORS, extraHTTPHeaders: ip() });
+  const friend = await context.newPage();
+  await friend.goto(`/join/${creator.number}`);
+  await expect(friend.getByText(`${creator.display_name}, Founding Creator`)).toBeVisible();
+  const preview = await friend.locator('meta[property="og:image"]').getAttribute('content');
+  expect((await friend.request.get(new URL(preview!).pathname)).headers()['content-type']).toBe('image/png');
+  await friend.getByRole('link', { name: 'Create your page' }).click();
+  await friend.getByLabel('Email').fill(email);
+  await friend.getByRole('button', { name: 'Email me a code' }).click();
+  await expect(friend.getByText('Check your inbox.')).toBeVisible();
+  await friend.getByLabel('6-digit code').fill((await inbox(email)).code);
+  await friend.getByRole('button', { name: 'Sign in' }).click();
+  await friend.getByRole('button', { name: 'Start my creator profile' }).click();
+  await friend.getByLabel('Name', { exact: true }).fill('Secret Name');
+  await friend.getByLabel('CollabBerry handle').fill(handle);
+  await friend.getByText('Beauty', { exact: true }).click();
+  await friend.getByLabel('Instagram').fill('@friend');
+  await friend.getByLabel('Followers, all accounts').fill('900');
+  await friend.getByLabel('Average views per post').fill('300');
+  await friend.getByRole('button', { name: 'Continue to packages' }).click();
+  await expect(friend.getByRole('heading', { name: 'Packages', exact: true })).toBeVisible();
+
+  const { data: joined } = await db.from('creators').select('number, invited_by').eq('handle', handle).single();
+  expect(joined).toEqual({ number: spot!.creator_number, invited_by: creator.id });
+  expect((await context.cookies()).some((c) => c.name === 'cb_invite')).toBe(false);
+  await inviter.reload();
+  await expect(inviter.getByText('Joined through you').locator('..')).toContainText('1');
+
+  // not approved yet: the link works, but shows no name. Strangers cannot open the card.
+  const guest = await (await browser.newContext({ baseURL: CREATORS })).newPage();
+  await guest.goto(`/join/${joined!.number}`);
+  await expect(guest.getByText('You are invited.')).toBeVisible();
+  expect(await guest.content()).not.toContain('Secret Name');
+  expect((await guest.request.get('/cr/card.png', { maxRedirects: 0 })).status()).toBe(307);
+  expect((await guest.request.get('/join/abc')).status()).toBe(404);
+});
+
 test('the emailed link works in a different browser', async ({ browser }) => {
   const email = `other-${unique()}@test.dev`;
   const inApp = await (await browser.newContext({ baseURL: CREATORS, extraHTTPHeaders: ip() })).newPage();
@@ -101,7 +153,7 @@ test('accessible, and fits a phone', async ({ browser }) => {
   const page = await signIn(browser, creatorEmail, CREATORS);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const path of ['/', '/cr/packages', '/cr/onboarding']) {
+  for (const path of ['/', '/join/1', '/cr/packages', '/cr/onboarding', '/cr/invite']) {
     await page.goto(path);
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations, path).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);

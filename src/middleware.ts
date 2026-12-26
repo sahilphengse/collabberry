@@ -1,11 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { INVITE_COOKIE, INVITE_PATH } from '@/lib/founding';
 import { hasDatabase, isCreatorsFirst, isTeaser } from '@/lib/launch';
 
 // Sign-in needs its callback, and escrow already held must still be released if the site goes back to teaser.
 const TEASER_PATHS = !hasDatabase ? [] : ['/login', '/admin', '/auth', '/api/webhooks', '/api/jobs'];
 // Creators first: everything about bookings, payouts and brands stays closed.
-const CREATOR_PATHS = ['/login', '/admin', '/auth', '/api/webhooks', '/api/jobs', '/onboarding', '/cr', '/c', '/legal'];
+const CREATOR_PATHS = ['/login', '/admin', '/auth', '/api/webhooks', '/api/jobs', '/onboarding', '/cr', '/c', '/join', '/legal'];
 const CREATOR_CLOSED = ['/cr/bookings', '/cr/earnings'];
 // Answered here rather than by a rewrite, which Next proxies (and breaks) when the host name differs from its own.
 const CLOSED = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Not found · CollabBerry</title>
@@ -35,6 +36,8 @@ export async function middleware(request: NextRequest) {
     },
   });
   await supabase.auth.getUser(); // refreshes an expiring session
+  const invite = INVITE_PATH.exec(path)?.[1];
+  if (invite) response.cookies.set(INVITE_COOKIE, invite, { httpOnly: true, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', path: '/', maxAge: 30 * 86_400 });
   return response;
 }
 

@@ -327,17 +327,23 @@ isOneToOne: false
                   ]
                 },"creators": {
                   Row: {
-                    "approval_status": string,"audience": NonNullable<Json>,"avatar_path": string | null,"avg_delivery_days": number | null,"avg_views": number | null,"bio": string | null,"categories": (string)[],"city": string | null,"country": string,"created_at": string,"currency": string,"display_name": string,"engagement_rate": number | null,"fake_follower_pct": number | null,"followers": number,"handle": string,"id": string,"is_sample": boolean,"niche": string | null,"payouts_enabled": boolean,"price_per_post": number | null,"primary_language": string | null,"rating": number | null,"review_count": number,"stripe_account_ref": string | null,"tax_form_status": string,"tax_form_submitted_at": string | null,"updated_at": string,"user_id": string | null,"verified": boolean
+                    "approval_status": string,"audience": NonNullable<Json>,"avatar_path": string | null,"avg_delivery_days": number | null,"avg_views": number | null,"bio": string | null,"categories": (string)[],"city": string | null,"country": string,"created_at": string,"currency": string,"display_name": string,"engagement_rate": number | null,"fake_follower_pct": number | null,"followers": number,"handle": string,"id": string,"invited_by": string | null,"is_sample": boolean,"niche": string | null,"number": number,"payouts_enabled": boolean,"price_per_post": number | null,"primary_language": string | null,"rating": number | null,"review_count": number,"stripe_account_ref": string | null,"tax_form_status": string,"tax_form_submitted_at": string | null,"updated_at": string,"user_id": string | null,"verified": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_status"?: string,"audience"?: NonNullable<Json>,"avatar_path"?: string | null,"avg_delivery_days"?: number | null,"avg_views"?: number | null,"bio"?: string | null,"categories"?: (string)[],"city"?: string | null,"country"?: string,"created_at"?: string,"currency"?: string,"display_name": string,"engagement_rate"?: number | null,"fake_follower_pct"?: number | null,"followers"?: number,"handle": string,"id"?: string,"is_sample"?: boolean,"niche"?: string | null,"payouts_enabled"?: boolean,"price_per_post"?: number | null,"primary_language"?: string | null,"rating"?: number | null,"review_count"?: number,"stripe_account_ref"?: string | null,"tax_form_status"?: string,"tax_form_submitted_at"?: string | null,"updated_at"?: string,"user_id"?: string | null,"verified"?: boolean
+                    "approval_status"?: string,"audience"?: NonNullable<Json>,"avatar_path"?: string | null,"avg_delivery_days"?: number | null,"avg_views"?: number | null,"bio"?: string | null,"categories"?: (string)[],"city"?: string | null,"country"?: string,"created_at"?: string,"currency"?: string,"display_name": string,"engagement_rate"?: number | null,"fake_follower_pct"?: number | null,"followers"?: number,"handle": string,"id"?: string,"invited_by"?: string | null,"is_sample"?: boolean,"niche"?: string | null,"number"?: number,"payouts_enabled"?: boolean,"price_per_post"?: number | null,"primary_language"?: string | null,"rating"?: number | null,"review_count"?: number,"stripe_account_ref"?: string | null,"tax_form_status"?: string,"tax_form_submitted_at"?: string | null,"updated_at"?: string,"user_id"?: string | null,"verified"?: boolean
                   }
                   Update: {
-                    "approval_status"?: string,"audience"?: NonNullable<Json>,"avatar_path"?: string | null,"avg_delivery_days"?: number | null,"avg_views"?: number | null,"bio"?: string | null,"categories"?: (string)[],"city"?: string | null,"country"?: string,"created_at"?: string,"currency"?: string,"display_name"?: string,"engagement_rate"?: number | null,"fake_follower_pct"?: number | null,"followers"?: number,"handle"?: string,"id"?: string,"is_sample"?: boolean,"niche"?: string | null,"payouts_enabled"?: boolean,"price_per_post"?: number | null,"primary_language"?: string | null,"rating"?: number | null,"review_count"?: number,"stripe_account_ref"?: string | null,"tax_form_status"?: string,"tax_form_submitted_at"?: string | null,"updated_at"?: string,"user_id"?: string | null,"verified"?: boolean
+                    "approval_status"?: string,"audience"?: NonNullable<Json>,"avatar_path"?: string | null,"avg_delivery_days"?: number | null,"avg_views"?: number | null,"bio"?: string | null,"categories"?: (string)[],"city"?: string | null,"country"?: string,"created_at"?: string,"currency"?: string,"display_name"?: string,"engagement_rate"?: number | null,"fake_follower_pct"?: number | null,"followers"?: number,"handle"?: string,"id"?: string,"invited_by"?: string | null,"is_sample"?: boolean,"niche"?: string | null,"number"?: number,"payouts_enabled"?: boolean,"price_per_post"?: number | null,"primary_language"?: string | null,"rating"?: number | null,"review_count"?: number,"stripe_account_ref"?: string | null,"tax_form_status"?: string,"tax_form_submitted_at"?: string | null,"updated_at"?: string,"user_id"?: string | null,"verified"?: boolean
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "creators_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "creators"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"deliverables": {
                   Row: {
@@ -639,14 +645,14 @@ isOneToOne: false
                   ]
                 },"waitlist": {
                   Row: {
-                    "created_at": string,"email": string,"id": string,"role": string,"source": string | null
+                    "created_at": string,"creator_number": number | null,"email": string,"id": string,"role": string,"source": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email": string,"id"?: string,"role": string,"source"?: string | null
+                    "created_at"?: string,"creator_number"?: number | null,"email": string,"id"?: string,"role": string,"source"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string,"id"?: string,"role"?: string,"source"?: string | null
+                    "created_at"?: string,"creator_number"?: number | null,"email"?: string,"id"?: string,"role"?: string,"source"?: string | null
                   }
                   Relationships: [
                     

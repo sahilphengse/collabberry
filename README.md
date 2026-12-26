@@ -43,6 +43,7 @@ stripe listen --forward-to 127.0.0.1:3000/api/webhooks/stripe --forward-connect-
 - **Money.** Checkout freezes the cart. The Stripe webhook creates the bookings. Every later step is a SQL function in `supabase/migrations/*_booking_engine.sql` that locks the booking, checks who is asking and writes `booking_events`. `src/lib/payments.ts` calls Stripe, and only webhooks change payment state.
 - **Release.** `netlify/functions/release-escrow.mts` runs hourly and calls `/api/jobs/release`. A payment is due 72 hours after live, or when the brand approves, unless a dispute is open.
 - **Access.** RLS decides rows and column grants decide fields. `serviceClient()` skips both, so it is only used after an `auth.ts` check.
+- **Creator numbers.** Every creator gets a number in signup order, and joining the waitlist reserves one (`*_founding_creators.sql`). `/cr/invite` shows the card, `/join/NUMBER` is the invite link.
 - **Tracking.** `/r/[code]` logs a click and adds `?cb=CODE` to the store link. Shopify sends that back with the order. CSV uploads use a code column or a chosen booking.
 
 After changing a migration run `pnpm db:reset && pnpm db:types`.

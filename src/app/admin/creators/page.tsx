@@ -5,6 +5,7 @@ import { Empty, PageHead } from '@/components/ui/bits';
 import { Pager, pageOf, rangeOf } from '@/components/pager';
 import { requireAdmin } from '@/lib/auth';
 import { compact, formatDate, label } from '@/lib/constants';
+import { formatNumber } from '@/lib/founding';
 import { usd } from '@/lib/money';
 import { serviceClient } from '@/lib/supabase/server';
 
@@ -18,7 +19,7 @@ export default async function AdminCreators({ searchParams }: { searchParams: Pr
   const status = STATUSES.find((s) => s === q.status) ?? 'pending';
   const page = pageOf(q.page);
   const { data, count, error } = await serviceClient().from('creators')
-    .select('*, creator_accounts(platform, handle), creator_packages(name, price, active)', { count: 'exact' })
+    .select('*, creator_accounts(platform, handle), creator_packages(name, price, active), inviter:invited_by(handle, number)', { count: 'exact' })
     .eq('approval_status', status).order('created_at', { ascending: status === 'pending' }).range(...rangeOf(page));
   if (error) throw error;
   return (
@@ -31,7 +32,7 @@ export default async function AdminCreators({ searchParams }: { searchParams: Pr
           const audience = c.audience as { female_pct?: number };
           return (
             <li key={c.id} className="card p-7">
-              <div className="flex flex-wrap items-baseline justify-between gap-4"><h2 className="display text-3xl">{c.display_name}{c.is_sample && ' (sample)'}</h2><span className="text-sm text-muted">Joined {formatDate(c.created_at)}</span></div>
+              <div className="flex flex-wrap items-baseline justify-between gap-4"><h2 className="display text-3xl">{c.display_name}{c.is_sample && ' (sample)'}</h2><span className="text-sm text-muted">{formatNumber(c.number)} · Joined {formatDate(c.created_at)}{c.inviter && ` · Invited by @${c.inviter.handle}`}</span></div>
               <p className="mt-2 text-sm text-muted">@{c.handle} · {c.categories.map(label).join(', ')} · {c.city}</p>
               {c.bio && <p className="mt-4 max-w-2xl">{c.bio}</p>}
               <p className="mt-4 text-sm">{c.creator_accounts.map((a) => `${label(a.platform)} @${a.handle}`).join(' · ')}</p>

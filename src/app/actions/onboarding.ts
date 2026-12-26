@@ -1,11 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { dbFail, done, fail, list, optionalText, parseForm, text, type ActionState } from '@/lib/action';
 import { getMyBrand, getMyCreator, getProfile, requireCreator, requireUser } from '@/lib/auth';
 import { AGE_BANDS, CATEGORIES, PLATFORMS } from '@/lib/constants';
+import { INVITE_COOKIE, parseNumber } from '@/lib/founding';
+import { loadInviter } from '@/lib/invites';
 import { isLive } from '@/lib/launch';
 import { connectOnboardingUrl } from '@/lib/payments';
 import { stripe } from '@/lib/stripe';
@@ -100,16 +103,20 @@ export async function saveCreator(_: ActionState, form: FormData): Promise<Actio
     ...(changed && { verified: false }), // new numbers have to be checked again
     ...(existing?.approval_status === 'rejected' && { approval_status: 'pending' }),
   };
+  const inviter = existing ? null : await loadInviter(parseNumber((await cookies()).get(INVITE_COOKIE)?.value));
   const { data: creator, error } = existing
     ? await db.from('creators').update(row).eq('id', existing.id).select('id').single()
-    : await db.from('creators').insert({ ...row, user_id: user.id }).select('id').single();
+    : await db.from('creators').insert({ ...row, user_id: user.id, invited_by: inviter?.id ?? null }).select('id').single();
   if (error?.code === '23505') return fail('That handle is taken.');
   if (error) return dbFail(error);
 
   await db.from('creator_accounts').delete().eq('creator_id', creator.id).not('platform', 'in', `(${socials.map((s) => s.platform).join(',')})`);
   const { error: socialError } = await db.from('creator_accounts').upsert(socials.map((s) => ({ ...s, creator_id: creator.id })), { onConflict: 'creator_id,platform' });
   if (socialError) return dbFail(socialError);
-  if (!existing) redirect('/cr/packages');
+  if (!existing) {
+    (await cookies()).delete(INVITE_COOKIE);
+    redirect('/cr/packages');
+  }
   revalidatePath('/cr', 'layout');
   return done('Saved.');
 }

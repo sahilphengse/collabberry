@@ -37,8 +37,8 @@ export function TeaserForm() {
       {!joined && (
         <form onSubmit={submit} noValidate>
           <div className={s.roles} role="radiogroup" aria-label="I am a">
-            <label><input type="radio" name="role" value="brand" defaultChecked /><span>I&apos;m a brand</span></label>
-            <label><input type="radio" name="role" value="creator" /><span>I&apos;m a creator</span></label>
+            <label><input type="radio" name="role" value="creator" defaultChecked /><span>I&apos;m a creator</span></label>
+            <label><input type="radio" name="role" value="brand" /><span>I&apos;m a brand</span></label>
           </div>
           <div className={s.field}>
             <label className={s.sr} htmlFor="email">Email</label>
@@ -56,7 +56,7 @@ export function TeaserForm() {
         {joined && (
           <div className={s.thanks}>
             <p className={s.serif}>You&apos;re on the list.</p>
-            <p className={s.small}>Invitations go out in waves. Watch your inbox.</p>
+            <p className={s.small}>Founding Creator spots are reserved in signup order. Watch your inbox.</p>
           </div>
         )}
       </div>

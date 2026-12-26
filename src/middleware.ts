@@ -34,4 +34,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/((?!_next/|icon.svg|robots.txt|favicon.ico|__forms.html).*)'] };
+export const config = { matcher: ['/((?!_next/|icon.svg|icon-192.png|icon-512.png|apple-icon.png|site.webmanifest|robots.txt|favicon.ico|__forms.html).*)'] };

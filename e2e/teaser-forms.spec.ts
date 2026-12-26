@@ -12,7 +12,7 @@ test('without Supabase, a signup is posted to Netlify Forms', async ({ page }) =
     return route.fulfill({ status, body: '' });
   });
   await page.goto('/');
-  await page.getByText("I'm a creator").click();
+  await page.getByText("I'm a brand").click();
   await page.getByLabel('Email').fill('Forms@Test.dev');
   const submit = page.getByRole('button', { name: 'Request an invitation' });
   await submit.click();
@@ -20,7 +20,7 @@ test('without Supabase, a signup is posted to Netlify Forms', async ({ page }) =
   status = 200;
   await submit.click();
   await expect(page.getByText("You're on the list.")).toBeVisible();
-  expect(sent[1]).toEqual({ 'form-name': 'waitlist', email: 'forms@test.dev', role: 'creator', source: 'teaser', website: '' });
+  expect(sent[1]).toEqual({ 'form-name': 'waitlist', email: 'forms@test.dev', role: 'brand', source: 'teaser', website: '' });
 
   // Netlify drops any field the static file does not declare
   const html = await (await page.request.get('/__forms.html')).text();
@@ -37,6 +37,9 @@ test('without Supabase, a signup is posted to Netlify Forms', async ({ page }) =
 
 test('without Supabase, everything except the teaser is closed', async ({ request }) => {
   expect((await request.get('/')).status()).toBe(200);
+  for (const path of ['/icon.svg', '/favicon.ico', '/apple-icon.png', '/site.webmanifest', '/icon-192.png', '/icon-512.png']) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
   for (const path of ['/login', '/admin', '/auth/callback', '/creators', '/b', '/api/jobs/release', '/api/webhooks/stripe']) {
     expect((await request.get(path)).status(), path).toBe(404);
   }

@@ -12,16 +12,18 @@ export const metadata: Metadata = isTeaser
       metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'),
       title: 'CollabBerry · Something is ripening',
       description: 'CollabBerry. By invitation only.',
+      manifest: '/site.webmanifest',
       openGraph: { title: 'CollabBerry', description: 'Something is ripening. By invitation only.' },
     }
   : {
       metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000'),
       title: { default: 'CollabBerry · Book creators who sell', template: '%s · CollabBerry' },
       description: 'Fixed-price creator packages, ranked by the sales they drove.',
+      manifest: '/site.webmanifest',
       openGraph: { title: 'CollabBerry', description: 'Book creators who sell.' },
     };
 
-export const viewport: Viewport = { themeColor: '#0E0D0C' };
+export const viewport: Viewport = { themeColor: isTeaser ? '#0A0908' : '#0E0D0C' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

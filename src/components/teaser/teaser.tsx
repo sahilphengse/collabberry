@@ -18,6 +18,7 @@ export function Teaser() {
           <p className={s.eyebrow}>By invitation only</p>
           <h1>Something is<br /><em>ripening.</em></h1>
           <p className={s.lead}>For brands who want sales, not reach. For creators who deliver them. The rest, soon.</p>
+          <p className={s.founding}><span>Founding Creators</span> The first 1,000 get priority placement and stay free forever.</p>
           <TeaserForm />
         </div>
         <div className={s.bot}>

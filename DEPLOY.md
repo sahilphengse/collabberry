@@ -4,10 +4,12 @@ Part 0 puts the teaser online with Netlify alone. Part A adds Supabase and email
 
 ## 0. Teaser without Supabase
 
+The page now at collabberry.com is a separate static copy of this teaser. Deploying this repository to that Netlify site replaces it. The form is also called `waitlist`, so export the existing signups first.
+
 Signups are stored in Netlify Forms. There is no admin page, confirmation email, duplicate check or per-visitor limit in this mode; Netlify filters spam.
 
 - [ ] Netlify > Add new project > Import from GitHub > `collabberry`. Keep the build settings it reads from `netlify.toml`.
-- [ ] Set two variables: `NEXT_PUBLIC_LAUNCH_MODE` = `teaser` and `NEXT_PUBLIC_SITE_URL` = `https://www.collabberry.com`. Do not set `NEXT_PUBLIC_SUPABASE_URL`.
+- [ ] Set two variables: `NEXT_PUBLIC_LAUNCH_MODE` = `teaser` and `NEXT_PUBLIC_SITE_URL` = `https://collabberry.com`. Do not set `NEXT_PUBLIC_SUPABASE_URL`.
 - [ ] Forms > **Enable form detection**, then Deploys > Trigger deploy. Detection only starts with the next deploy.
 - [ ] Join the waitlist on the site and check that the signup appears under Forms > waitlist. Do not share the link before it does. Look in the spam list too.
 - [ ] Connect the domain (step 4 below).
@@ -26,7 +28,7 @@ pnpm exec supabase link --project-ref YOUR_PROJECT_REF
 pnpm exec supabase db push
 ```
 
-- [ ] Authentication > URL Configuration: Site URL `https://www.collabberry.com`, redirect URL `https://www.collabberry.com/**`.
+- [ ] Authentication > URL Configuration: Site URL `https://collabberry.com`, redirect URL `https://collabberry.com/**`.
 - [ ] Authentication > Emails > SMTP: turn on custom SMTP with Resend (host `smtp.resend.com`, port `465`, user `resend`, password = a Resend API key). Supabase's built-in mailer is only for testing.
 - [ ] Never run `pnpm db:seed` here. It refuses anything that is not local.
 
@@ -47,7 +49,7 @@ npx netlify-cli deploy --build --prod
 ```
 
 ### 4. Domain
-- [ ] Netlify > Domain management > Add a domain: `www.collabberry.com`, and make it the primary domain. Netlify adds `collabberry.com` and redirects it.
+- [ ] Netlify > Domain management > Add a domain: `collabberry.com`, and make it the primary domain. Netlify adds `www.collabberry.com` and redirects it. Webhook addresses must use the primary domain, because Stripe does not follow redirects.
 - [ ] At your DNS provider, create the records Netlify shows. Usually `www` CNAME `YOUR-SITE.netlify.app`, and an ALIAS/ANAME for `collabberry.com` to `apex-loadbalancer.netlify.com` (or an A record to `75.2.60.5`).
 - [ ] Wait for the HTTPS certificate, then join the waitlist yourself and check the email arrives.
 
@@ -64,7 +66,7 @@ Do all of this in test mode first, then repeat with live keys.
 - [ ] Activate the account and Connect, with Express accounts. Complete the platform profile and tell Stripe you hold payments until delivery.
 - [ ] Stripe now calls Express a legacy account type and recommends Accounts v2 for new platforms. Confirm that your new account can still create Express accounts.
 - [ ] **Settings > Payouts: set your own payouts to manual.** Otherwise Stripe sends money you are holding for creators to your bank.
-- [ ] Developers > Webhooks, API version `2026-12-16.endive`, both to `https://www.collabberry.com/api/webhooks/stripe`:
+- [ ] Developers > Webhooks, API version `2026-12-16.endive`, both to `https://collabberry.com/api/webhooks/stripe`:
   - "Your account" (secret goes in `STRIPE_WEBHOOK_SECRET`): `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `transfer.created`, `transfer.reversed`, `refund.created`, `refund.updated`, `refund.failed`, `charge.dispute.created`, `charge.dispute.closed`
   - "Connected accounts" (secret goes in `STRIPE_CONNECT_WEBHOOK_SECRET`): `account.updated`, `payout.paid`, `payout.failed`, `payout.canceled`
 - [ ] Make one full booking in test mode with card `4000 0000 0000 0077`, which makes the funds available at once. Follow it to a payout. The automated tests use a fake Stripe, so this is the first run against the real one.
@@ -73,7 +75,7 @@ Do all of this in test mode first, then repeat with live keys.
 - [ ] Google Cloud > Credentials > OAuth client (Web), redirect URI `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`. Paste the id and secret in Supabase > Authentication > Providers > Google.
 
 ### 8. Shopify
-- [ ] Create one CollabBerry app with the `read_orders` scope and webhooks `orders/create` and `orders/updated` to `https://www.collabberry.com/api/webhooks/shopify`. Its client secret is `SHOPIFY_WEBHOOK_SECRET`.
+- [ ] Create one CollabBerry app with the `read_orders` scope and webhooks `orders/create` and `orders/updated` to `https://collabberry.com/api/webhooks/shopify`. Its client secret is `SHOPIFY_WEBHOOK_SECRET`.
 - [ ] To install it on stores of different brands, the app needs public distribution, and Shopify reviews that. Until then brands can upload order CSVs.
 
 ### 9. Uploads
@@ -94,7 +96,7 @@ Do all of this in test mode first, then repeat with live keys.
 | Name | Needed for | Where it comes from |
 |---|---|---|
 | `NEXT_PUBLIC_LAUNCH_MODE` | A | `teaser` or `live` |
-| `NEXT_PUBLIC_SITE_URL` | A | `https://www.collabberry.com` |
+| `NEXT_PUBLIC_SITE_URL` | A | `https://collabberry.com` |
 | `NEXT_PUBLIC_SUPABASE_URL` | A | Supabase > Project Settings |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | A | Supabase > API keys (`sb_publishable_`) |
 | `SUPABASE_SECRET_KEY` | A | Supabase > API keys (`sb_secret_`) |

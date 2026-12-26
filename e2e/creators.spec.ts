@@ -20,6 +20,7 @@ test('a creator joins with the emailed code, sets a price and is approved', asyn
   const page = await (await browser.newContext({ baseURL: CREATORS, extraHTTPHeaders: ip(), viewport: { width: 390, height: 844 } })).newPage();
   await page.goto('/');
   await page.getByRole('link', { name: 'Create your page' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible(); // the home page has an Email field too
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.getByText('Check your inbox.')).toBeVisible();
@@ -158,4 +159,15 @@ test('accessible, and fits a phone', async ({ browser }) => {
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations, path).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
   }
+});
+
+test('a form used before the scripts have loaded still works', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: CREATORS, extraHTTPHeaders: ip() });
+  const page = await context.newPage();
+  await page.route('**/_next/static/**/*.js', async (route) => { await new Promise((r) => setTimeout(r, 2000)); await route.continue(); });
+  await page.goto('/login', { waitUntil: 'commit' });
+  await page.getByLabel('Email').fill(`slow-${unique()}@test.dev`);
+  await page.getByRole('button', { name: 'Email me a code' }).click();
+  await expect(page.getByText('Check your inbox.')).toBeVisible();
+  expect(page.url()).not.toContain('@');
 });

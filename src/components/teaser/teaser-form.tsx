@@ -4,12 +4,14 @@ import { useRef, useState, useTransition } from 'react';
 import { joinWaitlist } from '@/app/actions/waitlist';
 import { hasDatabase } from '@/lib/launch';
 import { joinNetlifyWaitlist } from '@/lib/netlify-waitlist';
+import { useReady } from '@/components/ui/use-ready';
 import s from './teaser.module.css';
 
 export function TeaserForm() {
   const email = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const [joined, setJoined] = useState(false);
+  const ready = useReady();
   const [pending, start] = useTransition();
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -43,7 +45,7 @@ export function TeaserForm() {
           <div className={s.field}>
             <label className={s.sr} htmlFor="email">Email</label>
             <input ref={email} id="email" name="email" type="email" required placeholder="Your email" autoComplete="email" />
-            <button type="submit" disabled={pending}>Request an invitation</button>
+            <button type="submit" disabled={pending || !ready}>Request an invitation</button>
           </div>
           <div className={s.trap} aria-hidden="true">
             <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
